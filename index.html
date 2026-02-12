@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="ru">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Для моей любимой подруги ✨</title>
+    <style>
+        :root {
+            --accent: #ff477e;
+            --glass: rgba(255, 255, 255, 0.2);
+        }
+
+        body,
+        html {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            background: #000;
+            /* Глубокий черный как экран iPhone */
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+        }
+
+        /* Фоновый градиент */
+        .bg-glow {
+            position: absolute;
+            width: 300px;
+            height: 300px;
+            background: var(--accent);
+            filter: blur(120px);
+            opacity: 0.4;
+            z-index: 0;
+            border-radius: 50%;
+        }
+
+        .phone-screen {
+            position: relative;
+            width: 100%;
+            max-width: 390px;
+            /* Ширина iPhone 12 Pro */
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-between;
+            padding: 60px 20px;
+            box-sizing: border-box;
+            z-index: 1;
+        }
+
+        .header {
+            text-align: center;
+        }
+
+        .header h1 {
+            color: white;
+            font-size: 24px;
+            font-weight: 600;
+            margin: 0;
+            letter-spacing: -0.5px;
+        }
+
+        .header p {
+            color: rgba(255, 255, 255, 0.6);
+            font-size: 14px;
+            margin-top: 8px;
+        }
+
+        /* Карточка воспоминания */
+        .photo-card {
+            width: 100%;
+            aspect-ratio: 3/4;
+            background: var(--glass);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            border-radius: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            box-sizing: border-box;
+            text-align: center;
+            transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+            transform: scale(0.9);
+            opacity: 0;
+        }
+
+        .photo-card.show {
+            transform: scale(1);
+            opacity: 1;
+        }
+
+        .photo-text {
+            color: white;
+            font-size: 1.4rem;
+            line-height: 1.4;
+            font-weight: 500;
+        }
+
+        /* Кнопка спуска */
+        .shutter-btn {
+            width: 80px;
+            height: 80px;
+            background: white;
+            border-radius: 50%;
+            border: 6px solid rgba(255, 255, 255, 0.3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: transform 0.1s;
+            outline: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .shutter-btn:active {
+            transform: scale(0.9);
+            background: #eee;
+        }
+
+        .shutter-inner {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            border: 2px solid #000;
+        }
+
+        /* Вспышка */
+        .flash {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: white;
+            opacity: 0;
+            pointer-events: none;
+            z-index: 100;
+        }
+
+        @keyframes flash-anim {
+            0% {
+                opacity: 0;
+            }
+
+            50% {
+                opacity: 1;
+            }
+
+            100% {
+                opacity: 0;
+            }
+        }
+
+        /* Сердечки */
+        .heart {
+            position: absolute;
+            color: var(--accent);
+            font-size: 20px;
+            pointer-events: none;
+            z-index: 50;
+            animation: moveHeart 2s linear forwards;
+        }
+
+        @keyframes moveHeart {
+            0% {
+                transform: translateY(0) scale(1);
+                opacity: 1;
+            }
+
+            100% {
+                transform: translateY(-500px) scale(1.5);
+                opacity: 0;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="bg-glow"></div>
+    <div class="flash" id="flash"></div>
+
+    <div class="phone-screen">
+        <div class="header">
+            <h1>Специально для моей подруги ЛЕЙЛАААА!</h1>
+            <p>Нажми, чтобы поймать момент</p>
+        </div>
+
+        <div class="photo-card" id="card">
+            <div class="photo-text" id="text">Нажми на кнопку внизу...</div>
+        </div>
+
+        <button class="shutter-btn" onclick="takePhoto()">
+            <div class="shutter-inner"></div>
+        </button>
+    </div>
+
+    <script>
+        // ТВОИ ЛИЧНЫЕ ФРАЗЫ И ВОСПОМИНАНИЯ (Добавь больше!)
+        const memories = [
+            "Помнишь, как мы часами болтали ни о чем и обсуждали всех подряд 🤭 ",
+            "Я буду очень рад, вернуть нашу дружбу. 😝",
+            "Твоя поддержка всегда была для меня особенной. ✨",
+            "Спасибо, что ты есть в моей жизни, Лололошка 😼",
+            "Давай создадим еще миллион новых воспоминаний? 📸",
+            "Ты выглядишь потрясающе, когда искренне смеешься.",
+            "Сегодня лучший день, чтобы сказать тебе 'привет'!"
+        ];
+
+        let lastIndex = -1;
+
+        function takePhoto() {
+            const flash = document.getElementById('flash');
+            const card = document.getElementById('card');
+            const text = document.getElementById('text');
+
+            // 1. Анимация вспышки
+            flash.style.animation = 'none';
+            void flash.offsetWidth; // Магия для перезапуска анимации
+            flash.style.animation = 'flash-anim 0.2s ease-out';
+
+            // 2. Смена текста
+            let randomIndex;
+            do {
+                randomIndex = Math.floor(Math.random() * memories.length);
+            } while (randomIndex === lastIndex);
+
+            lastIndex = randomIndex;
+
+            card.classList.remove('show');
+
+            setTimeout(() => {
+                text.innerText = memories[randomIndex];
+                card.classList.add('show');
+                createHearts();
+            }, 100);
+        }
+
+        function createHearts() {
+            for (let i = 0; i < 15; i++) {
+                setTimeout(() => {
+                    const heart = document.createElement('div');
+                    heart.className = 'heart';
+                    heart.innerHTML = '😈';
+                    heart.style.left = Math.random() * 100 + 'vw';
+                    heart.style.bottom = '10vh';
+                    heart.style.left = (Math.random() * 80 + 10) + '%';
+                    document.body.appendChild(heart);
+
+                    setTimeout(() => heart.remove(), 2000);
+                }, i * 100);
+            }
+        }
+    </script>
+</body>
+
+</html>
